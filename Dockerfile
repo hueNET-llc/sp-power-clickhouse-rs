@@ -11,6 +11,8 @@ RUN mkdir -p src && \
     cargo build --release && \
     rm -rf src
 
+# tables.sql is compiled into the binary
+COPY tables.sql ./
 COPY src ./src
 RUN touch src/main.rs && cargo build --release
 

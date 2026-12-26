@@ -7,6 +7,7 @@
 
 mod cpfl;
 mod enel;
+mod energyview;
 mod kaffa;
 
 use std::collections::{HashMap, HashSet};
@@ -186,16 +187,37 @@ pub enum Utility {
     EdpSp,
     /// Neoenergia Elektro (also serves 5 towns in Mato Grosso do Sul)
     Elektro,
+    // Rural electric cooperatives
+    Cedrap,
+    Cedri,
+    Cerim,
+    Ceripa,
+    Cermc,
+    Cernhe,
+    Cerpro,
+    Cerrp,
+    Cervam,
+    Cetril,
 }
 
 impl Utility {
-    pub const ALL: [Utility; 6] = [
+    pub const ALL: [Utility; 16] = [
         Utility::CpflPaulista,
         Utility::CpflPiratininga,
         Utility::CpflSantaCruz,
         Utility::EnelSp,
         Utility::EdpSp,
         Utility::Elektro,
+        Utility::Cedrap,
+        Utility::Cedri,
+        Utility::Cerim,
+        Utility::Ceripa,
+        Utility::Cermc,
+        Utility::Cernhe,
+        Utility::Cerpro,
+        Utility::Cerrp,
+        Utility::Cervam,
+        Utility::Cetril,
     ];
 
     pub fn code(self) -> &'static str {
@@ -206,6 +228,16 @@ impl Utility {
             Utility::EnelSp => "ENEL_SP",
             Utility::EdpSp => "EDP_SP",
             Utility::Elektro => "ELEKTRO",
+            Utility::Cedrap => "CEDRAP",
+            Utility::Cedri => "CEDRI",
+            Utility::Cerim => "CERIM",
+            Utility::Ceripa => "CERIPA",
+            Utility::Cermc => "CERMC",
+            Utility::Cernhe => "CERNHE",
+            Utility::Cerpro => "CERPRO",
+            Utility::Cerrp => "CERRP",
+            Utility::Cervam => "CERVAM",
+            Utility::Cetril => "CETRIL",
         }
     }
 
@@ -225,6 +257,7 @@ pub enum Source {
     Cpfl(Vec<Utility>),
     Enel,
     Kaffa(Utility),
+    EnergyView(Utility),
 }
 
 impl Source {
@@ -236,6 +269,16 @@ impl Source {
                 Utility::CpflPaulista | Utility::CpflPiratininga | Utility::CpflSantaCruz => cpfl.push(u),
                 Utility::EnelSp => sources.push(Source::Enel),
                 Utility::EdpSp | Utility::Elektro => sources.push(Source::Kaffa(u)),
+                Utility::Cedrap
+                | Utility::Cedri
+                | Utility::Cerim
+                | Utility::Ceripa
+                | Utility::Cermc
+                | Utility::Cernhe
+                | Utility::Cerpro
+                | Utility::Cerrp
+                | Utility::Cervam
+                | Utility::Cetril => sources.push(Source::EnergyView(u)),
             }
         }
         if !cpfl.is_empty() {
@@ -248,7 +291,7 @@ impl Source {
         match self {
             Source::Cpfl(us) => us.iter().map(|u| u.code()).collect::<Vec<_>>().join("/"),
             Source::Enel => Utility::EnelSp.code().to_string(),
-            Source::Kaffa(u) => u.code().to_string(),
+            Source::Kaffa(u) | Source::EnergyView(u) => u.code().to_string(),
         }
     }
 
@@ -258,6 +301,7 @@ impl Source {
             Source::Cpfl(us) => cpfl::scrape(http, us).await,
             Source::Enel => Ok(vec![enel::scrape(http).await]),
             Source::Kaffa(u) => Ok(vec![kaffa::scrape(http, *u).await]),
+            Source::EnergyView(u) => Ok(vec![energyview::scrape(http, *u).await]),
         }
     }
 }
@@ -349,7 +393,7 @@ mod tests {
     #[test]
     fn cpfl_shares_one_source() {
         let g = Source::group(&Utility::ALL);
-        assert_eq!(g.len(), 4);
+        assert_eq!(g.len(), 14);
         assert!(matches!(&g[0], Source::Cpfl(us) if us.len() == 3));
     }
 

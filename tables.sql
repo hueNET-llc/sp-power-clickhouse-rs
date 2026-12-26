@@ -1,11 +1,11 @@
 -- sp-power-clickhouse-rs tables
--- Table names below assume the default CLICKHOUSE_TABLE_PREFIX ("sp_power_").
+-- The exporter runs these on startup, replacing "sp_power_" with CLICKHOUSE_TABLE_PREFIX.
 -- All DateTime values are inserted as unix timestamps (UTC).
 
 -- One row per utility per scrape. Municipality / neighborhood stats are Nested columns
 -- (query them with ARRAY JOIN, see README).
 CREATE TABLE IF NOT EXISTS sp_power_outages (
-    utility LowCardinality(String),               -- CPFL_PAULISTA, CPFL_PIRATININGA, CPFL_SANTACRUZ, ENEL_SP, EDP_SP, ELEKTRO
+    utility LowCardinality(String),               -- Utility code, e.g. CPFL_PAULISTA (listed in the README)
     total_outage_count UInt32,                    -- Number of outage events, including planned ones
     total_affected_count UInt32,                  -- Customers without power, including planned outages
     planned_outage_count Nullable(UInt32),        -- Planned (maintenance) part of total_outage_count

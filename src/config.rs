@@ -35,7 +35,7 @@ pub struct Config {
         long,
         env = "UTILITIES",
         value_delimiter = ',',
-        default_value = "CPFL_PAULISTA,CPFL_PIRATININGA,CPFL_SANTACRUZ,ENEL_SP,EDP_SP,ELEKTRO"
+        default_value = "CPFL_PAULISTA,CPFL_PIRATININGA,CPFL_SANTACRUZ,ENEL_SP,EDP_SP,ELEKTRO,CEDRAP,CEDRI,CERIM,CERIPA,CERMC,CERNHE,CERPRO,CERRP,CERVAM,CETRIL"
     )]
     pub utilities: Vec<String>,
 

@@ -85,6 +85,10 @@ async fn main() -> Result<()> {
         if cfg.dry_run { "dry run".to_string() } else { format!("database {}", cfg.clickhouse_db) },
     );
 
+    if let Some(ch) = &ch {
+        ch.create_tables(&cfg.table_prefix).await;
+    }
+
     let (tx, rx) = mpsc::channel(cfg.queue_limit.max(1));
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
     let inserter = tokio::spawn(clickhouse::run_inserter(ch, rx));

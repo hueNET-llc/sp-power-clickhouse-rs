@@ -5,7 +5,7 @@
 A São Paulo (Brazil) power outages and ONS grid stats to ClickHouse exporter
 
 ## Requirements
-Rust requirements are listed in `Cargo.toml`. Tables are listed in [`tables.sql`](tables.sql) and must be created before starting the exporter.
+Rust requirements are listed in `Cargo.toml`. Tables are listed in [`tables.sql`](tables.sql) and are created on startup if they don't exist, which needs the `CREATE TABLE` permission. If creating them fails, a warning is logged and the exporter starts anyway.
 
 ## Utilities
 Outages are scraped from each utility's public outage map. Only municipalities in the state of São Paulo are exported.
@@ -18,10 +18,20 @@ Outages are scraped from each utility's public outage map. Only municipalities i
 | `ENEL_SP`          | Enel São Paulo     | Per municipality | Yes               | |
 | `EDP_SP`           | EDP São Paulo      | No               | Yes               | |
 | `ELEKTRO`          | Neoenergia Elektro | Total only       | When published    | Mato Grosso do Sul outages are excluded, but the customers served total includes them |
+| `CEDRAP`           | CEDRAP             | Per municipality | No                | Rural cooperative |
+| `CEDRI`            | CEDRI              | Per municipality | No                | Rural cooperative |
+| `CERIM`            | CERIM              | Per municipality | No                | Rural cooperative |
+| `CERIPA`           | CERIPA             | Per municipality | No                | Rural cooperative |
+| `CERMC`            | CERMC              | Per municipality | No                | Rural cooperative |
+| `CERNHE`           | CERNHE             | Per municipality | No                | Rural cooperative |
+| `CERPRO`           | CERPRO             | Per municipality | No                | Rural cooperative |
+| `CERRP`            | CERRP              | Per municipality | No                | Its map has been stuck on 2026-12-16 data, check `source_time` |
+| `CERVAM`           | CERVAM             | Per municipality | No                | Rural cooperative |
+| `CETRIL`           | CETRIL             | Per municipality | No                | Rural cooperative |
 
 #### Notes
-- Energisa Sul-Sudeste (Presidente Prudente, Assis, etc.) is not included, its website blocks automated requests
-- The rural electric cooperatives (CERIPA, CETRIL, CEMIRIM, etc.) are not included
+- Energisa Sul-Sudeste (Presidente Prudente, Assis, etc.) is not included, its outage API is behind bot protection
+- The CEMIRIM and CERIS cooperatives are not included, no public outage data was found for them
 - Municipality and neighborhood names are exported in uppercase without accents, so they match between utilities
 - `EDP_SP` and `ELEKTRO` only list municipalities with outages, the others always list every municipality. Neighborhoods are only listed when they have outages
 - Totals include planned outages, which are also counted separately in `planned_outage_count` and `planned_affected_count`
@@ -49,7 +59,7 @@ Application and database configuration
 |-----------------------|------|----------|---------|----------------------------------------------------------|
 | `LOG_LEVEL`           | `str`  | No     | INFO | Logging level (DEBUG, INFO, WARNING, ERROR)                 |
 | `REQUEST_TIMEOUT`     | `int`  | No     | 60   | HTTP request timeout (in seconds)                           |
-| `UTILITIES`           | `str`  | No     | CPFL_PAULISTA,CPFL_PIRATININGA,CPFL_SANTACRUZ,ENEL_SP,EDP_SP,ELEKTRO | Comma-separated list of utilities to scrape |
+| `UTILITIES`           | `str`  | No     | All of the above | Comma-separated list of utilities to scrape |
 | `OUTAGE_SCRAPE_INTERVAL` | `int` | No   | 300  | Interval (in seconds) between scraping outages, >= 60 seconds |
 | `ONS_ENABLED`         | `bool` | No     | true | Enable fetching ONS grid stats                              |
 | `ONS_SCRAPE_INTERVAL` | `int`  | No     | 300  | Interval (in seconds) between fetching ONS stats, >= 60 seconds |
